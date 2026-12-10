@@ -1,0 +1,1 @@
+// TypeScript types for image-node attributes and content.

@@ -1,0 +1,1 @@
+// Provides a React hook for creating and managing a B-Canvas editor instance.

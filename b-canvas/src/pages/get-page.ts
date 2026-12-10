@@ -1,0 +1,1 @@
+// Looks up a page in a document by its stable page identifier.

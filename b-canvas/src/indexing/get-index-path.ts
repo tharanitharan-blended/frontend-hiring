@@ -1,0 +1,1 @@
+// Resolves the hierarchical index path for a content node in a document.

@@ -1,0 +1,1 @@
+// Exports document text while preserving the chosen plain-text structure.

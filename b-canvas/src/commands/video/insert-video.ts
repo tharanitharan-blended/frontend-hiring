@@ -1,0 +1,1 @@
+// Creates a ProseMirror command that inserts a video node at the current selection.

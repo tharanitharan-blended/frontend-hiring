@@ -1,0 +1,1 @@
+// TypeScript types for 3D scene references and node attributes.

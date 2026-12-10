@@ -1,0 +1,1 @@
+// Creates a ProseMirror command that applies font attributes to the selection.

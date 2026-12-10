@@ -1,0 +1,1 @@
+// Creates a ProseMirror command that inserts a 3D scene node at the current selection.

@@ -1,0 +1,1 @@
+// Creates a ProseMirror command that inserts an image node at the current selection.

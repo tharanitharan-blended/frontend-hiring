@@ -1,0 +1,1 @@
+// React component that mounts and manages the ProseMirror editor view.

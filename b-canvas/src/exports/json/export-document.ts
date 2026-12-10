@@ -1,0 +1,1 @@
+// Serializes the B-Canvas document model to its portable JSON representation.

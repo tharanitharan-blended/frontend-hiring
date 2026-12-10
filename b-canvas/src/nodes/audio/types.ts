@@ -1,0 +1,1 @@
+// TypeScript types for audio-node attributes and content.

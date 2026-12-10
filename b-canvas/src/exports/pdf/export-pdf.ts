@@ -1,0 +1,1 @@
+// Exports the paginated document to PDF through a configured rendering backend.

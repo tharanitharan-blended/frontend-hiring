@@ -1,0 +1,1 @@
+// Connects a ProseMirror editor to a Yjs document for collaborative editing.

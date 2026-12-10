@@ -1,0 +1,1 @@
+// TypeScript types for video-node attributes and content.

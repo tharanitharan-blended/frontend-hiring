@@ -1,0 +1,1 @@
+// Defines the ProseMirror schema and DOM representation for 3D content references.
