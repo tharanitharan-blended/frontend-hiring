@@ -8,6 +8,7 @@ export interface CreateEditorOptions {
   initialText?: string;
   doc?: Node;
   maxHeight?: number;
+  editable?: boolean;
   onStateChange?: (state: EditorState) => void;
 }
 
@@ -18,5 +19,6 @@ export interface BCanvasEditor {
   setDoc: (doc: Node) => void;
   exec: (command: Command) => boolean;
   setMaxHeight: (maxHeight: number) => void;
+  setEditable: (editable: boolean) => void;
   destroy: () => void;
 }

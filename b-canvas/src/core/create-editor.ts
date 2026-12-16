@@ -5,6 +5,10 @@ import { keymap } from "prosemirror-keymap";
 import { EditorState } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import {
+  createThreeDNodeView,
+  createVideoNodeView,
+} from "../nodes/media-node-views";
+import {
   createPaginationPlugin,
   type PaginationPluginConfig,
 } from "../pagination/pagination-plugin";
@@ -18,9 +22,11 @@ export function createEditor(options: CreateEditorOptions): BCanvasEditor {
     initialText,
     doc,
     maxHeight = A4_PAGE_HEIGHT,
+    editable = true,
     onStateChange,
   } = options;
   const paginationConfig: PaginationPluginConfig = { maxHeight };
+  let isEditable = editable;
 
   const state = EditorState.create({
     doc: doc ?? createDocument(initialText),
@@ -32,13 +38,19 @@ export function createEditor(options: CreateEditorOptions): BCanvasEditor {
         "Mod-y": redo,
         "Shift-Mod-z": redo,
       }),
-      keymap(baseKeymap), // this a plugin option the keymap plugin adds basic keyboard mappings like enter like that
+      keymap(baseKeymap),
       createPaginationPlugin(paginationConfig),
     ],
   });
 
   const view = new EditorView(element, {
     state,
+    editable: () => isEditable,
+    nodeViews: {
+      video: (node) => createVideoNodeView(node),
+      threeD: (node, editorView, getPos) =>
+        createThreeDNodeView(node, editorView, getPos),
+    },
     dispatchTransaction(tr) {
       const nextState = view.state.apply(tr);
       view.updateState(nextState);
@@ -58,16 +70,20 @@ export function createEditor(options: CreateEditorOptions): BCanvasEditor {
       );
       tr.setMeta("addToHistory", false);
       view.dispatch(tr);
-      view.focus();
+      if (isEditable) view.focus();
     },
     exec: (command) => {
-      const handled = command(view.state, view.dispatch);
-      view.focus();
+      const handled = command(view.state, view.dispatch, view);
+      if (isEditable) view.focus();
       return handled;
     },
     setMaxHeight: (nextHeight) => {
       paginationConfig.maxHeight = nextHeight;
       view.dispatch(view.state.tr);
+    },
+    setEditable: (nextEditable) => {
+      isEditable = nextEditable;
+      view.setProps({ editable: () => isEditable });
     },
     destroy: () => {
       view.destroy();
