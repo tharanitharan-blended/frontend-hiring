@@ -7,13 +7,12 @@ export function setColor(color:string):Command{
         if(!markType) return false;
         const {from, to, empty}=state.selection;
         const mark= markType.create({color});
-        if(dispatch){
-            const tr= state.tr;
-            if(empty){
-                tr.addMark(from,to,mark);
-            }
-            else{
+        if (dispatch) {
+            const tr = state.tr;
+            if (empty) {
                 tr.addStoredMark(mark);
+            } else {
+                tr.addMark(from, to, mark);
             }
             dispatch(tr);
         }

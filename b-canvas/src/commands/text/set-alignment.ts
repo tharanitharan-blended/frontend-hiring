@@ -1,19 +1,35 @@
+// Creates ProseMirror commands that apply horizontal and vertical block alignment.
 import type { Command } from "prosemirror-state";
-import type { TextAlignment } from "../../nodes/text/types";
+import type { TextAlignment, VerticalAlignment } from "../../nodes/text/types";
 
-export function setAlignment(align: TextAlignment): Command {
+const ALIGNABLE_BLOCKS = new Set(["paragraph", "image", "video", "threeD"]);
+
+function updateBlockAttr<K extends "align" | "verticalAlign">(
+  attrName: K,
+  value: K extends "align" ? TextAlignment : VerticalAlignment,
+): Command {
   return (state, dispatch) => {
     const { from, to } = state.selection;
     let changed = false;
-    const tr = state.tr; // tr means transation we will be changing the nodes in this transaction and dspatch this where the editor is updated
-    state.doc.nodesBetween(from, to,(node,pos)=>{
-        if(node.type.name==="paragrap"&&node.attrs.align!==align){
-            tr.setNodeMarkup(pos,undefined,{...node.attrs,align});
-            changed=true;
-        }
+    const tr = state.tr;
+
+    state.doc.nodesBetween(from, to, (node, pos) => {
+      if (ALIGNABLE_BLOCKS.has(node.type.name) && node.attrs[attrName] !== value) {
+        tr.setNodeMarkup(pos, undefined, { ...node.attrs, [attrName]: value });
+        changed = true;
+      }
     });
-    if(!changed) return false;
-    if(dispatch) dispatch(tr);
-    return changed;
+
+    if (!changed) return false;
+    if (dispatch) dispatch(tr);
+    return true;
   };
+}
+
+export function setAlignment(align: TextAlignment): Command {
+  return updateBlockAttr("align", align);
+}
+
+export function setVerticalAlignment(verticalAlign: VerticalAlignment): Command {
+  return updateBlockAttr("verticalAlign", verticalAlign);
 }
