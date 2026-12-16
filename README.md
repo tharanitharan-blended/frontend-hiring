@@ -7,7 +7,7 @@ You are invited to complete this front-end developer hiring task. You will be gi
 ## Resources
 
 - **Canvas package:** [Open the repository](https://github.com/tharanitharan-blended/frontend-hiring)
-- **Figma design:** [View the Figma design](https://www.figma.com/design/HBGJMqNcqH6vjG9zYwNdD5/Flutter-task--4-days-?node-id=0-1&p=f&t=3djzt86b60pY89Zr-0)
+- **Figma design:** [View the Figma design](https://www.figma.com/design/Jy2UhP2ykZi8D8ER0JjbkI/web-development-Task?node-id=0-1&p=f&t=Itnb35BrpmQs64iY-0)
 
 ## Objective
 
