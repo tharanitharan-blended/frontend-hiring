@@ -7,6 +7,9 @@ import {
   setAlignment,
   setColor,
 } from "../src/index";
+import { insertImage } from "../src/index";
+import { insertVideo } from "../src/index";
+import { insertModel3D } from "../src/index";
 
 describe("B-Canvas core", () => {
   it("creates a document with initial text", () => {
@@ -82,4 +85,142 @@ describe("B-Canvas core", () => {
     expect(merged.pages[0].blocks[0].textContent).toBe("A".repeat(200));
     expect(merged.pages[0].blocks[1].textContent).toBe("User para 2");
   });
+  it("creates an image node", () => {
+    const image = bCanvasSchema.nodes.image.create({
+      src: "https://example.com/image.png",
+      alt: "Test image",
+      width: 300,
+      height: 200,
+    });
+
+    expect(image.type.name).toBe("image");
+    expect(image.attrs.src).toBe("https://example.com/image.png");
+    expect(image.attrs.alt).toBe("Test image");
+  });
+
+  it("serializes an image node to HTML specification", () => {
+    const image = bCanvasSchema.nodes.image.create({
+      src: "https://example.com/image.png",
+      alt: "Test image",
+      width: 300,
+      height: 200,
+    });
+
+    const output = image.type.spec.toDOM!(image);
+
+    expect(output).toEqual([
+      "img",
+      {
+        src: "https://example.com/image.png",
+        alt: "Test image",
+        width: 300,
+        height: 200,
+      },
+    ]);
+  });
+
+  it("inserts an image into the document", () => {
+    const doc = createDocument("Hello world");
+
+    const state = EditorState.create({
+      doc,
+    });
+
+    let updatedState = state;
+
+    const command = insertImage({
+      src: "https://example.com/image.png",
+      alt: "Test image",
+      width: 300,
+      height: 200,
+    });
+
+    const result = command(state, (tr) => {
+      updatedState = state.apply(tr);
+    });
+
+    expect(result).toBe(true);
+
+    let imageFound = false;
+
+    updatedState.doc.descendants((node) => {
+      if (node.type.name === "image") {
+        imageFound = true;
+        expect(node.attrs.src).toBe("https://example.com/image.png");
+        expect(node.attrs.alt).toBe("Test image");
+      }
+    });
+
+    expect(imageFound).toBe(true);
+  });
+
+  it("inserts a video into the document", () => {
+    const doc = createDocument("Hello world");
+    const state = EditorState.create({ doc });
+
+    let updatedState = state;
+
+    const command = insertVideo({
+      src: "https://example.com/video.mp4",
+      width: 500,
+      height: 300,
+    });
+
+    const result = command(state, (tr) => {
+      updatedState = state.apply(tr);
+    });
+
+    expect(result).toBe(true);
+
+    let videoFound = false;
+
+    updatedState.doc.descendants((node) => {
+      if (node.type.name === "video") {
+        videoFound = true;
+        expect(node.attrs.src).toBe("https://example.com/video.mp4");
+        expect(node.attrs.width).toBe(500);
+        expect(node.attrs.height).toBe(300);
+      }
+    });
+
+    expect(videoFound).toBe(true);
+  });
+
+
+  it("inserts a 3D model into the document", () => {
+    const doc = createDocument("Hello world");
+    const state = EditorState.create({ doc });
+
+    let updatedState = state;
+
+    const command = insertModel3D({
+      src: "https://example.com/model.glb",
+      alt: "Demo 3D model",
+      width: 500,
+      height: 350,
+    });
+
+    const result = command(state, (tr) => {
+      updatedState = state.apply(tr);
+    });
+
+    expect(result).toBe(true);
+
+    let modelFound = false;
+
+    updatedState.doc.descendants((node) => {
+      if (node.type.name === "model3d") {
+        modelFound = true;
+        expect(node.attrs.src).toBe("https://example.com/model.glb");
+        expect(node.attrs.alt).toBe("Demo 3D model");
+        expect(node.attrs.width).toBe(500);
+        expect(node.attrs.height).toBe(350);
+      }
+    });
+
+    expect(modelFound).toBe(true);
+  });
+
+
+
 });

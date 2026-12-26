@@ -52,3 +52,54 @@ export const textColorMark: MarkSpec = {
     return ["span",{style:`color:${mark.attrs.color}`},0];
   },
 };
+
+
+export const boldMark: MarkSpec = {
+  parseDOM: [
+    { tag: "strong" },
+    { tag: "b" },
+  ],
+  toDOM() {
+    return ["strong", 0];
+  },
+};
+
+export const italicMark: MarkSpec = {
+  parseDOM: [
+    { tag: "em" },
+    { tag: "i" },
+  ],
+  toDOM() {
+    return ["em", 0];
+  },
+};
+
+export const underlineMark: MarkSpec = {
+  parseDOM: [
+    { tag: "u" },
+    {
+      style: "text-decoration",
+      getAttrs: (value) =>
+        value === "underline" ? null : false,
+    },
+  ],
+  toDOM() {
+    return ["u", 0];
+  },
+};
+
+export const strikeMark: MarkSpec = {
+  parseDOM: [
+    { tag: "s" },
+    { tag: "del" },
+    {
+      style: "text-decoration",
+      getAttrs: (value) =>
+        value === "line-through" ? null : false,
+    },
+  ],
+  toDOM() {
+    return ["s", 0];
+  },
+};
+

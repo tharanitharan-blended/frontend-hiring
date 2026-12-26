@@ -7,7 +7,7 @@ export function setAlignment(align: TextAlignment): Command {
     let changed = false;
     const tr = state.tr; // tr means transation we will be changing the nodes in this transaction and dspatch this where the editor is updated
     state.doc.nodesBetween(from, to,(node,pos)=>{
-        if(node.type.name==="paragrap"&&node.attrs.align!==align){
+        if(node.type.name==="paragraph"&&node.attrs.align!==align){
             tr.setNodeMarkup(pos,undefined,{...node.attrs,align});
             changed=true;
         }
