@@ -10,10 +10,10 @@ export function setColor(color:string):Command{
         if(dispatch){
             const tr= state.tr;
             if(empty){
-                tr.addMark(from,to,mark);
+                tr.addStoredMark(mark);
             }
             else{
-                tr.addStoredMark(mark);
+                tr.addMark(from,to,mark);
             }
             dispatch(tr);
         }

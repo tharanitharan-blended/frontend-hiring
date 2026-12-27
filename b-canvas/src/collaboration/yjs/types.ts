@@ -1,1 +1,0 @@
-// Defines Yjs collaboration options and binding types.

@@ -1,9 +1,9 @@
-// Creates a ProseMirror editor configured with the package's default schema and plugins.
 import { baseKeymap } from "prosemirror-commands";
 import { history, redo, undo } from "prosemirror-history";
 import { keymap } from "prosemirror-keymap";
 import { EditorState } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
+import { Model3DNodeView } from "../nodes/model3d/node-view";
 import {
   createPaginationPlugin,
   type PaginationPluginConfig,
@@ -39,6 +39,10 @@ export function createEditor(options: CreateEditorOptions): BCanvasEditor {
 
   const view = new EditorView(element, {
     state,
+    nodeViews: {
+      model3d: (node, editorView, getPos) =>
+        new Model3DNodeView(node, editorView, getPos),
+    },
     dispatchTransaction(tr) {
       const nextState = view.state.apply(tr);
       view.updateState(nextState);

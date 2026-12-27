@@ -1,4 +1,4 @@
-// Shared types used by the pagination engine and its measurement strategies.
+
 import type { Node } from "prosemirror-model";
 
 // Standard A4 dimensions at 96 DPI (210mm x 297mm)
@@ -12,8 +12,9 @@ export type BlockMeasureFn = (node: Node) => number;
 export interface PaginatedPage {
   pageNumber: number;
   blocks: Node[];
-  usedHeight:number;
+  usedHeight: number;
   overflowed: boolean;
+  manualBreak?: boolean;
 }
 export interface PaginationResult {
   pages: PaginatedPage[];

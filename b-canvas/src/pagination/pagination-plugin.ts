@@ -1,4 +1,4 @@
-// ProseMirror plugin that keeps document page nodes reflowed to maxHeight.
+
 import type { Node } from "prosemirror-model";
 import { Plugin, PluginKey, TextSelection } from "prosemirror-state";
 import { createPage } from "../pages/create-page";
@@ -77,7 +77,9 @@ export function createPaginationPlugin(config: PaginationPluginConfig): Plugin {
       if (pagesMatchDoc(newState.doc, pages)) return null;
 
       const textOffset = getTextOffset(newState.doc, newState.selection.from);
-      const pageNodes = pages.map((p) => createPage(newState.schema, p.blocks));
+      const pageNodes = pages.map((p) =>
+        createPage(newState.schema, p.blocks, { manualBreak: p.manualBreak }),
+      );
       const nextDoc = newState.schema.nodes.doc.create(null, pageNodes);
       const mappedPos = posFromTextOffset(nextDoc, textOffset);
 
