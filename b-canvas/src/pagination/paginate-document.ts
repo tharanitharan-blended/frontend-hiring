@@ -1,13 +1,19 @@
-// Reflows document blocks into page nodes using the configured page geometry.
+
 import type { Node } from "prosemirror-model";
 import { measureBlock } from "./measure-block";
+import { splitBlockToFit } from "./split-block";
 import type {
   BlockMeasureFn,
   PageGeometry,
   PaginatedPage,
   PaginationResult,
 } from "./types";
-import { splitBlockToFit } from "./split-block";
+
+interface BlockItem {
+  node: Node;
+  startsManualPage: boolean;
+}
+
 export function paginateDocument(
   doc: Node,
   geometry: PageGeometry,
@@ -19,36 +25,59 @@ export function paginateDocument(
     blocks: [],
     usedHeight: 0,
     overflowed: false,
+    manualBreak: false,
   };
-  const blocks: Node[] = [];
+
+  const items: BlockItem[] = [];
   doc.forEach((node) => {
     if (node.type.name === "page") {
-      node.forEach((child) => blocks.push(child));
+      const isManual = Boolean(node.attrs.manualBreak);
+      let firstChild = true;
+      node.forEach((child) => {
+        items.push({
+          node: child,
+          startsManualPage: isManual && firstChild,
+        });
+        firstChild = false;
+      });
     } else {
-      blocks.push(node);
+      items.push({ node, startsManualPage: false });
     }
   });
 
   // Re-merge any paragraphs that were previously split across pages before reflowing.
-  const mergedBlocks: Node[] = [];
-  for (const block of blocks) {
-    const prev = mergedBlocks[mergedBlocks.length - 1];
+  const mergedItems: BlockItem[] = [];
+  for (const item of items) {
+    const prev = mergedItems[mergedItems.length - 1];
     if (
       prev &&
-      prev.type.name === "paragraph" &&
-      block.type.name === "paragraph" &&
-      block.attrs.splitContinuation === true
+      !item.startsManualPage &&
+      prev.node.type.name === "paragraph" &&
+      item.node.type.name === "paragraph" &&
+      item.node.attrs.splitContinuation === true
     ) {
-      mergedBlocks[mergedBlocks.length - 1] = prev.copy(
-        prev.content.append(block.content),
-      );
+      mergedItems[mergedItems.length - 1] = {
+        ...prev,
+        node: prev.node.copy(prev.node.content.append(item.node.content)),
+      };
     } else {
-      mergedBlocks.push(block);
+      mergedItems.push(item);
     }
   }
 
-  for (const block of mergedBlocks) {
-    let pending: Node | null = block;
+  for (const item of mergedItems) {
+    if (item.startsManualPage && currentPage.blocks.length > 0) {
+      pages.push(currentPage);
+      currentPage = {
+        pageNumber: pages.length + 1,
+        blocks: [],
+        usedHeight: 0,
+        overflowed: false,
+        manualBreak: true,
+      };
+    }
+
+    let pending: Node | null = item.node;
 
     while (pending) {
       const height = measure(pending);
@@ -72,6 +101,7 @@ export function paginateDocument(
           blocks: [],
           usedHeight: 0,
           overflowed: false,
+          manualBreak: false,
         };
         pending = restPart;
         continue;
@@ -84,6 +114,7 @@ export function paginateDocument(
           blocks: [],
           usedHeight: 0,
           overflowed: false,
+          manualBreak: false,
         };
         continue;
       }
@@ -94,9 +125,11 @@ export function paginateDocument(
       pending = null;
     }
   }
+
   if (currentPage.blocks.length > 0 || pages.length === 0) {
     pages.push(currentPage);
   }
+
   return {
     pages,
     totalPages: pages.length,
